@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import product_grid, empty_state %}
+
+{% block content %}
+<div class="catfilter" id="catfilter" hidden>
+    <span>Категория: <b data-label></b></span>
+    <button type="button" id="catfilter-reset">Показать все ✕</button>
+</div>
+
+<details class="filters" {{ 'open' if filters_active }}>
+    <summary>
+        <span class="filters-title">{{ icon('sliders', 20) }} Фильтры и сортировка</span>
+        {% if filters_active %}<b class="filters-count">{{ filters_active }}</b>{% endif %}
+    </summary>
+    <form class="filters-form" action="{{ url_for('catalog.home') }}" method="GET">
+        {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+        <div class="filters-grid">
+            <label class="filters-field">Цена от, ₸
+                <input type="number" name="min_price" min="0" inputmode="numeric" placeholder="0" value="{{ filters.min_price|int if filters.min_price is not none else '' }}">
+            </label>
+            <label class="filters-field">Цена до, ₸
+                <input type="number" name="max_price" min="0" inputmode="numeric" placeholder="1 000 000" value="{{ filters.max_price|int if filters.max_price is not none else '' }}">
+            </label>
+            <label class="filters-field">Рейтинг
+                <select name="rating">
+                    {% for value, label in rating_choices %}<option value="{{ value }}" {{ 'selected' if filters.rating is not none and value and filters.rating|string == value or (filters.rating is none and not value) }}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="filters-field">Продавец
+                <select name="seller">
+                    <option value="">Все</option>
+                    {% for sid, sname in sellers %}<option value="{{ sid }}" {{ 'selected' if filters.seller == sid }}>{{ sname }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="filters-field">Сортировка
+                <select name="sort">
+                    {% for value, label in sort_labels %}<option value="{{ value }}" {{ 'selected' if filters.sort == value }}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="filters-check">
+                <input type="checkbox" name="in_stock" value="1" {{ 'checked' if filters.in_stock }}>
+                <span>Только в наличии</span>
+            </label>
+        </div>
+        <div class="filters-actions">
+            <button type="submit" class="btn">Применить</button>
+            <a class="btn btn-light" href="{{ url_for('catalog.home', search=search) if search else url_for('catalog.home') }}">Сбросить</a>
+        </div>
+    </form>
+</details>
+
+{% if recommendations %}
+<section class="recs recs-home" data-hide-on-cat>
+    <h2>
+        {% if added_title %}Вы добавили «{{ added_title }}» — вам может понравиться
+        {% elif personal_recs %}Рекомендуем для вас
+        {% else %}Популярное и лучшее по отзывам{% endif %}
+    </h2>
+    {{ product_grid(recommendations) }}
+</section>
+{% endif %}
+
+{% if search or filtered %}
+<p class="search-result" data-hide-on-cat>
+    {% if found %}Найдено товаров: <b>{{ found }}</b>{% if search %} по запросу «{{ search }}»{% endif %}
+    {% else %}{% if search %}По запросу «{{ search }}» ничего не найдено{% else %}Нет товаров с такими условиями{% endif %}{% endif %}
+    · <a href="{{ url_for('catalog.home') }}">сбросить всё</a>
+</p>
+{% endif %}
+
+{% for cat in root_categories %}
+<section class="category-section" id="cat-{{ loop.index }}" data-catsection="cat-{{ loop.index }}">
+    <div class="category-title">
+        <span>{{ icon('folder', 24) }}</span>
+        <h2>{{ cat.name }}</h2>
+    </div>
+
+    {% if cat.products %}
+        {{ product_grid(cat.products) }}
+    {% endif %}
+
+    {% set ci = loop.index %}
+    {% for sub in cat.subcategories %}
+    <div class="subcategory-box" id="sub-{{ ci }}-{{ loop.index }}">
+        <div class="subcategory-title">
+            <span>{{ icon('tag', 20) }}</span>
+            <h3>{{ sub.name }}</h3>
+        </div>
+
+        {% if sub.products %}
+            {{ product_grid(sub.products) }}
+        {% else %}
+            <div class="empty-note">В этой подкатегории пока нет товаров</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if not cat.products and not cat.subcategories %}
+        <div class="empty-note">В этой категории пока ничего нет.</div>
+    {% endif %}
+</section>
+{% else %}
+    {% if search or filtered %}
+        {{ empty_state('search', 'Ничего не найдено', 'Попробуйте изменить запрос или фильтры.') }}
+    {% else %}
+        {{ empty_state('bag', 'Каталог пока пуст', 'Товары появятся, как только продавцы их добавят.') }}
+    {% endif %}
+{% endfor %}
+{% endblock %}

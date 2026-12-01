@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import product_grid, empty_state %}
+
+{% block title %}Избранное - Kaspi{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>{{ icon('heart', 30) }} Избранное</h1>
+    <p>Товары, которые вы отметили сердечком{% if items %} · {{ items|length }} шт.{% endif %}</p>
+</div>
+
+{% if items %}
+    {{ product_grid(items) }}
+{% else %}
+    {{ empty_state('heart', 'Пока ничего нет', 'Нажмите на сердечко на карточке товара, чтобы сохранить его здесь.', url_for('catalog.home'), 'Перейти в каталог') }}
+{% endif %}
+{% endblock %}

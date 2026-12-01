@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import side_link %}
+{% from "_icons.html" import icon %}
+
+{% block container_class %}container-wide{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <aside class="sidebar">
+        <div class="sidebar-head">
+            <span class="sidebar-kicker">Кабинет продавца</span>
+            <strong>{{ user.company_name }}</strong>
+        </div>
+        {{ side_link('seller.dashboard', 'chart', 'Обзор') }}
+        {{ side_link('seller.products', 'bag', 'Мои товары', 'seller.product') }}
+        {{ side_link('seller.orders', 'package', 'Заказы') }}
+        <a href="{{ url_for('catalog.home') }}" class="side-link side-link-muted"><span class="side-icon">{{ icon('external', 20) }}</span>Открыть магазин</a>
+    </aside>
+
+    <section class="panel-main">
+        {% block panel %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

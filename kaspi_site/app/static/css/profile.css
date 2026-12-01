@@ -1,0 +1,111 @@
+/* ===== иконки ===== */
+.ico { display: inline-block; vertical-align: -0.18em; flex: none; }
+.stars { display: inline-flex; gap: 2px; color: #f5a623; vertical-align: middle; }
+.stars .ico { vertical-align: 0; }
+.btn .ico, .page-title h1 .ico, .category-title .ico, .subcategory-title .ico { margin-right: 6px; }
+.page-title h1 { display: flex; align-items: center; gap: 10px; }
+.page-title h1 .ico { margin: 0; color: var(--km-red, #e4002b); }
+.category-title > span, .subcategory-title > span { display: inline-flex; color: var(--km-red, #e4002b); }
+.empty-state-icon {
+    width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 0;
+    background: #fff0f2; color: var(--km-red, #e4002b);
+}
+.empty-state-icon .ico { width: 38px; height: 38px; }
+.register-icon { font-size: 0 !important; color: var(--km-red, #e4002b); }
+.register-icon .ico { width: 36px; height: 36px; }
+.side-icon { display: inline-flex; justify-content: center; }
+.cat-icon { display: inline-flex; vertical-align: middle; color: var(--km-red, #e4002b); margin-right: 4px; }
+.product-reason { display: flex; gap: 6px; align-items: flex-start; }
+.product-reason .ico { margin-top: 2px; color: #f5a623; }
+.stock .ico { vertical-align: -0.2em; margin-right: 2px; }
+.product-image .ico-bag, .cart-product-image .ico-bag { width: 44%; height: 44%; color: #c9c9d1; }
+.product-image { display: flex; align-items: center; justify-content: center; }
+.btn-light .ico-star { color: #f5a623; }
+.icon-btn { display: inline-flex; color: #8a8a94; }
+.icon-btn:hover { color: var(--km-red, #e4002b); }
+.role-option b { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ===== шапка: пользователь ===== */
+.topnav-user .avatar { width: 26px; height: 26px; }
+.avatar {
+    display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+    border-radius: 50%; background: #fff; color: var(--km-red, #e4002b);
+    font-weight: 800; font-size: 13px; flex: none;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.topnav-user .avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); }
+
+/* ===== профиль ===== */
+.profile { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.profile-hero {
+    display: flex; align-items: center; gap: 24px; padding: 28px; border-radius: 22px; color: #fff;
+    background: var(--km-grad, linear-gradient(100deg, #ff2d55, #e4002b 45%, #b80022));
+    box-shadow: 0 10px 30px rgba(228, 0, 43, .25);
+}
+.avatar-wrap { position: relative; flex: none; }
+.avatar-xl { width: 112px; height: 112px; font-size: 44px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .45); }
+.avatar-edit {
+    position: absolute; right: -2px; bottom: -2px; width: 38px; height: 38px; border-radius: 50%;
+    background: #fff; color: var(--km-red, #e4002b); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); transition: transform .15s;
+}
+.avatar-edit:hover { transform: scale(1.1); }
+.profile-hero-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.profile-hero-text h1 { font-size: 26px; overflow-wrap: anywhere; }
+.role-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, .22); font-size: 14px; font-weight: 700;
+}
+.avatar-remove { margin: 0; }
+.avatar-remove button { background: none; border: 0; color: #fff; opacity: .85; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 0; }
+.avatar-remove button:hover { opacity: 1; }
+
+.profile-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.profile-stats > * {
+    flex: 1; min-width: 150px; background: #fff; border-radius: 16px; padding: 16px 18px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .05); display: flex; flex-direction: column; gap: 4px;
+}
+.profile-stats b { font-size: 26px; color: var(--km-red, #e4002b); }
+.profile-stats span { color: #777; font-size: 14px; }
+.profile-stats a { flex-direction: row; align-items: center; gap: 10px; color: var(--km-red, #e4002b); font-weight: 700; justify-content: center; transition: background .15s; }
+.profile-stats a span { color: inherit; font-size: 15px; }
+.profile-stats a:hover { background: #fff0f2; }
+
+.profile-card { background: #fff; border-radius: 20px; padding: 26px 28px; box-shadow: 0 3px 12px rgba(0, 0, 0, .05); }
+.profile-card h2 { font-size: 19px; margin-bottom: 16px; }
+.profile-facts { display: flex; flex-direction: column; gap: 4px; margin-bottom: 22px; }
+.profile-facts > div { display: grid; grid-template-columns: 24px 110px 1fr; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0f0f3; }
+.profile-facts .ico { color: var(--km-red, #e4002b); }
+.profile-facts dt { color: #888; font-size: 14px; }
+.profile-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.profile-form { display: flex; flex-direction: column; gap: 12px; }
+.profile-form .btn { align-self: flex-start; }
+
+.profile-logout { margin: 4px 0 20px; }
+.btn-logout {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px; border-radius: 14px; border: 2px solid #ffd0d9; background: #fff; color: var(--km-red, #e4002b);
+    font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.btn-logout:hover { background: var(--km-red, #e4002b); color: #fff; border-color: var(--km-red, #e4002b); }
+
+@media (max-width: 560px) {
+    .profile-hero { flex-direction: column; text-align: center; }
+    .profile-hero-text { align-items: center; }
+    .profile-facts > div { grid-template-columns: 24px 1fr; }
+    .profile-facts dt { display: none; }
+}
+
+/* ===== чат: иконки и шапка ===== */
+.aichat-head-title small { display: none; }
+.aichat-head-title strong { font-size: 17px; }
+.aichat-toggle-icon, .aichat-avatar { font-size: 0; }
+.aichat-icon-btn, .aichat-mic, .aichat-send { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.aichat-send .ico { margin-left: -2px; }
+.aichat-mic { color: #5b5b66; }
+.aichat-mic:hover { color: var(--km-red, #e4002b); }
+.aichat-listening .aichat-mic { color: #fff; }
+.aichat-speaking #aichat-speak { background: rgba(255, 255, 255, .38); }
+
+.aichat-card-img { display: grid; place-items: center; color: #c9c9d1; }

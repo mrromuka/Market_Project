@@ -1,0 +1,82 @@
+{% extends "seller/_layout.html" %}
+{% from "_icons.html" import icon %}
+{% set editing = product.id is defined %}
+{% block title %}{{ 'Редактирование товара' if editing else 'Новый товар' }} - Кабинет продавца{% endblock %}
+
+{% block panel %}
+<div class="panel-title">
+    <div>
+        <h1>{{ 'Редактирование товара' if editing else 'Новый товар' }}</h1>
+        <p>{{ 'Изменения сразу появятся в каталоге' if editing else 'После сохранения товар сразу появится в каталоге' }}</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="POST" enctype="multipart/form-data"
+          action="{{ url_for('seller.product_edit', product_id=product.id) if editing else url_for('seller.product_new') }}">
+        {{ csrf_field() }}
+
+        <div class="form-group">
+            <label for="title">Название</label>
+            <input type="text" id="title" name="title" required maxlength="255" autofocus
+                   value="{{ product.title }}" placeholder="Например: Смартфон Samsung Galaxy A55">
+        </div>
+
+        <div class="form-group">
+            <label for="category_id">Категория</label>
+            <select id="category_id" name="category_id" required>
+                <option value="" disabled {{ 'selected' if not product.category_id }}>Выберите категорию</option>
+                {% for cid, label in categories %}
+                <option value="{{ cid }}" {{ 'selected' if cid == product.category_id }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Цена, ₸</label>
+                <input type="number" id="price" name="price" required min="1" step="0.01"
+                       value="{{ product.price }}" placeholder="49990">
+            </div>
+            <div class="form-group">
+                <label for="stock_qty">Количество на складе</label>
+                <input type="number" id="stock_qty" name="stock_qty" required min="0" step="1"
+                       value="{{ product.stock_qty }}">
+            </div>
+        </div>
+
+        <div class="form-group img-upload">
+            <label for="image_file">Фото товара</label>
+            <div class="img-upload-row">
+                <div class="img-upload-preview" id="img-preview">
+                    {% if product.image %}<img src="{{ product.image|image_src }}" alt="">{% else %}<span>{{ icon('bag', 44) }}</span>{% endif %}
+                </div>
+                <div class="img-upload-fields">
+                    <input type="file" id="image_file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <small>JPG, PNG, WEBP или GIF, до 2 МБ</small>
+                    <input type="url" name="image_url" maxlength="500" placeholder="…или вставьте ссылку на фото (https://…)">
+                    {% if product.image %}
+                    <label class="img-remove"><input type="checkbox" name="remove_image" value="1"> Удалить текущее фото</label>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">{{ 'Сохранить' if editing else 'Добавить товар' }}</button>
+            <a href="{{ url_for('seller.products') }}" class="btn btn-light">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('image_file').addEventListener('change', function () {
+    var f = this.files[0], box = document.getElementById('img-preview');
+    if (!f) return;
+    var img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    box.innerHTML = '';
+    box.appendChild(img);
+});
+</script>
+{% endblock %}

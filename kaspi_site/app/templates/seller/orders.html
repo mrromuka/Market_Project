@@ -1,0 +1,38 @@
+{% extends "seller/_layout.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_badge, empty_state %}
+{% block title %}Заказы - Кабинет продавца{% endblock %}
+
+{% block panel %}
+<div class="panel-title">
+    <div><h1>Заказы на мои товары</h1><p>Статусы заказов меняет администратор магазина</p></div>
+</div>
+
+{% if orders %}
+<div class="orders">
+    {% for ord in orders %}
+    <div class="order-card">
+        <div class="order-top">
+            <div>
+                <span class="order-label">{{ ord.date.strftime('%d.%m.%Y') }} · {{ ord.buyer }}{% if ord.phone %} · {{ ord.phone }}{% endif %}</span>
+                <h2>№{{ ord.order_id }}</h2>
+            </div>
+            {{ status_badge(ord.status) }}
+        </div>
+        <table class="items-table">
+            {% for item in ord.lines %}
+            <tr>
+                <td class="items-title">{{ item.title }}</td>
+                <td class="items-qty">{{ item.quantity }} × {{ item.price|money }} ₸</td>
+                <td class="items-sum">{{ (item.price * item.quantity)|money }} ₸</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="order-bottom"><div class="order-total">Ваша сумма: <strong class="order-price">{{ ord.total|money }} ₸</strong></div></div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    {{ empty_state('package', 'Заказов пока нет', 'Когда покупатели закажут ваши товары, они появятся здесь.') }}
+{% endif %}
+{% endblock %}

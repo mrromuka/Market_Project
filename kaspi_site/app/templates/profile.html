@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Профиль - Kaspi{% endblock %}
+
+{% block content %}
+<div class="profile">
+    <section class="profile-hero">
+        <div class="avatar-wrap">
+            <div class="avatar avatar-xl">
+                {% if user.avatar_url %}<img src="{{ user.avatar_url|image_src }}" alt="Фото профиля">
+                {% else %}<span>{{ user.full_name[:1]|upper }}</span>{% endif %}
+            </div>
+            <form action="{{ url_for('account.profile_avatar') }}" method="POST" enctype="multipart/form-data" id="avatar-form">
+                {{ csrf_field() }}
+                <label class="avatar-edit" title="Загрузить фото">
+                    {{ icon('camera', 18) }}
+                    <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" hidden
+                           onchange="document.getElementById('avatar-form').submit()">
+                </label>
+            </form>
+        </div>
+        <div class="profile-hero-text">
+            <h1>{{ user.full_name }}</h1>
+            <span class="role-badge role-{{ user.role }}">
+                {% if user.is_admin %}{{ icon('shield', 15) }}{% elif user.is_seller %}{{ icon('store', 15) }}{% else %}{{ icon('user', 15) }}{% endif %}
+                {{ user.role|role_label }}
+            </span>
+            {% if user.avatar_url %}
+            <form action="{{ url_for('account.profile_avatar_remove') }}" method="POST" class="avatar-remove">
+                {{ csrf_field() }}<button type="submit">Удалить фото</button>
+            </form>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="profile-stats">
+        {% if user.is_seller %}
+            <div><b>{{ stats.products }}</b><span>товаров в магазине</span></div>
+            <a href="{{ url_for('seller.dashboard') }}">{{ icon('store', 20) }}<span>Кабинет продавца</span></a>
+        {% elif user.is_admin %}
+            <div><b>{{ stats.users }}</b><span>пользователей</span></div>
+            <a href="{{ url_for('admin.dashboard') }}">{{ icon('settings', 20) }}<span>Панель администратора</span></a>
+        {% else %}
+            <div><b>{{ stats.orders }}</b><span>заказов</span></div>
+            <div><b>{{ stats.reviews }}</b><span>отзывов</span></div>
+            <a href="{{ url_for('orders.history') }}">{{ icon('package', 20) }}<span>История заказов</span></a>
+        {% endif %}
+    </div>
+
+    <section class="profile-card">
+        <h2>Личные данные</h2>
+        <dl class="profile-facts">
+            <div>{{ icon('mail', 20) }}<dt>Email</dt><dd>{{ user.email }}</dd></div>
+            <div>{{ icon('phone', 20) }}<dt>Телефон</dt><dd>{{ user.phone or 'не указан' }}</dd></div>
+            {% if user.is_seller %}<div>{{ icon('store', 20) }}<dt>Магазин</dt><dd>{{ user.company_name }}</dd></div>{% endif %}
+        </dl>
+
+        <form action="{{ url_for('account.profile_update') }}" method="POST" class="profile-form">
+            {{ csrf_field() }}
+            <div class="form-group">
+                <label for="full_name">ФИО</label>
+                <input type="text" id="full_name" name="full_name" value="{{ user.full_name }}" maxlength="255" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Телефон</label>
+                <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}" maxlength="50" placeholder="+7 700 000 00 00">
+            </div>
+            {% if user.is_seller %}
+            <div class="form-group">
+                <label for="company_name">Название магазина</label>
+                <input type="text" id="company_name" name="company_name" value="{{ user.company_name }}" maxlength="255" required>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn">Сохранить</button>
+        </form>
+    </section>
+
+    <section class="profile-card">
+        <h2>Смена пароля</h2>
+        <form action="{{ url_for('account.profile_password') }}" method="POST" class="profile-form">
+            {{ csrf_field() }}
+            <div class="form-group"><label for="old_password">Текущий пароль</label>
+                <input type="password" id="old_password" name="old_password" required autocomplete="current-password"></div>
+            <div class="form-group"><label for="new_password">Новый пароль</label>
+                <input type="password" id="new_password" name="new_password" required minlength="6" autocomplete="new-password"></div>
+            <div class="form-group"><label for="new_password2">Повторите новый пароль</label>
+                <input type="password" id="new_password2" name="new_password2" required minlength="6" autocomplete="new-password"></div>
+            <button type="submit" class="btn btn-light">Изменить пароль</button>
+        </form>
+    </section>
+
+    <form action="{{ url_for('account.logout') }}" method="POST" class="profile-logout">
+        {{ csrf_field() }}
+        <button type="submit" class="btn-logout">{{ icon('logout', 20) }} Выйти из аккаунта</button>
+    </form>
+</div>
+{% endblock %}

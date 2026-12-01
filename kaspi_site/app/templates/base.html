@@ -1,0 +1,269 @@
+{% from "_macros.html" import product_grid -%}
+{% from "_icons.html" import icon -%}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Kaspi Market{% endblock %}</title>
+    <script>(function(){try{var t=localStorage.getItem('km-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voice.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/header.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css', v='2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css', v='2') }}">
+</head>
+<body>
+
+<header class="topbar{{ ' topbar-auth' if request.endpoint in ('account.login', 'account.register') }}">
+    <div class="topbar-main">
+        <a class="logo" href="{{ url_for('catalog.home') }}">Kaspi<span>Market</span></a>
+
+        {% if root_categories is defined %}
+        <button type="button" class="burger" id="burger" aria-label="Категории" aria-controls="catdrawer" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        {% else %}
+        <a class="burger" href="{{ url_for('catalog.home') }}#menu" aria-label="Категории">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </a>
+        {% endif %}
+
+        <form class="topsearch" action="{{ url_for('catalog.home') }}" method="GET" role="search">
+            <input type="text" name="search" value="{{ search or '' }}" placeholder="Найти на Kaspi Market" aria-label="Поиск">
+            <button type="submit" aria-label="Найти">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+        </form>
+
+        <nav class="topnav">
+            <button type="button" class="topnav-item topnav-theme" id="theme-toggle" aria-label="Сменить тему" title="Тёмная / светлая тема">
+                <span class="theme-ico-moon">{{ icon('moon', 24) }}</span><span class="theme-ico-sun">{{ icon('sun', 24) }}</span>
+                <span class="theme-label">Тема</span>
+            </button>
+            {% if not (user and user.is_admin) %}
+            <a class="topnav-item {{ 'active' if request.blueprint == 'favorites' }}" href="{{ url_for('favorites.show') }}">
+                <span class="topnav-icon">{{ icon('heart', 24) }}<b class="topnav-badge" id="fav-badge" {{ 'hidden' if not fav_ids }}>{{ fav_ids|length }}</b></span>
+                <span>Избранное</span>
+            </a>
+            {% endif %}
+            {% if user %}
+                {% if user.is_admin %}
+                <a class="topnav-item {{ 'active' if request.blueprint == 'admin' }}" href="{{ url_for('admin.dashboard') }}">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                    <span>Админ</span>
+                </a>
+                {% elif user.is_seller %}
+                <a class="topnav-item {{ 'active' if request.blueprint == 'seller' }}" href="{{ url_for('seller.dashboard') }}">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>
+                    <span>Кабинет</span>
+                </a>
+                {% endif %}
+
+                {% if not user.is_admin %}
+                <a class="topnav-item {{ 'active' if request.blueprint == 'orders' }}" href="{{ url_for('orders.history') }}">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>
+                    <span>Заказы</span>
+                </a>
+                <a class="topnav-item {{ 'active' if request.blueprint == 'cart' }}" href="{{ url_for('cart.show') }}">
+                    <span class="topnav-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+                        {% if cart_count %}<b class="topnav-badge">{{ cart_count }}</b>{% endif %}
+                    </span>
+                    <span>Корзина</span>
+                </a>
+                {% endif %}
+
+                <a class="topnav-item topnav-user {{ 'active' if request.endpoint and request.endpoint.startswith('account.profile') }}" href="{{ url_for('account.profile') }}" title="Профиль: {{ user.email }}">
+                    <span class="avatar">
+                        {% if user.avatar_url %}<img src="{{ user.avatar_url|image_src }}" alt="">{% else %}{{ user.full_name[:1]|upper }}{% endif %}
+                    </span>
+                    <span>{{ user.full_name.split()[0] }}</span>
+                </a>
+            {% else %}
+                <a class="topnav-item" href="{{ url_for('account.login') }}">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                    <span>Войти</span>
+                </a>
+                <a class="topnav-item topnav-cta" href="{{ url_for('account.register') }}">
+                    <span>Регистрация</span>
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+{% if root_categories is defined %}
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<aside class="drawer" id="catdrawer" aria-label="Категории" aria-hidden="true">
+    <div class="drawer-head">
+        <strong>Категории</strong>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Закрыть">{{ icon('x', 18) }}</button>
+    </div>
+    <ul class="drawer-list">
+        <li><a href="{{ url_for('catalog.home') }}" data-cat="all" class="drawer-link">Все товары</a></li>
+        {% for cat in root_categories %}
+        {% set ci = loop.index %}
+        <li>
+            <a href="#cat-{{ ci }}" data-cat="cat-{{ loop.index }}" class="drawer-link">{{ cat.name }}</a>
+            {% if cat.subcategories %}
+            <ul class="drawer-sub">
+                {% for sub in cat.subcategories %}
+                <li><a href="#sub-{{ ci }}-{{ loop.index }}" data-cat="cat-{{ ci }}" class="drawer-link drawer-link-sub">{{ sub.name }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</aside>
+{% endif %}
+
+<main class="container {% block container_class %}{% endblock %}">
+    {% include "_flash.html" %}
+    {% if added_recs %}
+    <section class="recs recs-panel">
+        <h2>Вы добавили «{{ just_added.title }}» — вам может понравиться</h2>
+        {{ product_grid(added_recs) }}
+    </section>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>Kaspi Market © 2026</p>
+</footer>
+
+<script>
+(function () {
+    var bar = document.querySelector('.topbar');
+    if (!bar) return;
+    function setH() { document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px'); }
+    setH(); window.addEventListener('resize', setH); window.addEventListener('load', setH);
+
+    var lastY = window.pageYOffset, ticking = false;
+    function onScroll() {
+        var y = window.pageYOffset, h = bar.offsetHeight;
+        var locked = document.body.classList.contains('no-scroll') || bar.contains(document.activeElement);
+        if (y <= h || y < lastY - 4 || locked) bar.classList.remove('topbar-hidden');
+        else if (y > lastY + 4) bar.classList.add('topbar-hidden');
+        lastY = y; ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, {passive: true});
+})();
+</script>
+<script>
+(function () {
+    var drawer = document.getElementById('catdrawer');
+    if (!drawer) return;
+    var overlay = document.getElementById('drawer-overlay');
+    var burger = document.getElementById('burger');
+    var sections = document.querySelectorAll('[data-catsection]');
+    var extras = document.querySelectorAll('[data-hide-on-cat]');
+    var links = drawer.querySelectorAll('.drawer-link');
+
+    function openDrawer() {
+        drawer.classList.add('open'); overlay.hidden = false;
+        drawer.setAttribute('aria-hidden', 'false'); burger.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('no-scroll');
+    }
+    function closeDrawer() {
+        drawer.classList.remove('open'); overlay.hidden = true;
+        drawer.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+    }
+    function showCat(id, scrollToId) {
+        sections.forEach(function (s) { s.hidden = !(id === 'all' || s.dataset.catsection === id); });
+        extras.forEach(function (e) { e.hidden = id !== 'all'; });
+        links.forEach(function (l) { l.classList.toggle('current', l.dataset.cat === id && !l.classList.contains('drawer-link-sub')); });
+        var chip = document.getElementById('catfilter');
+        if (chip) {
+            chip.hidden = id === 'all';
+            var active = drawer.querySelector('.drawer-link[data-cat="' + id + '"]:not(.drawer-link-sub)');
+            var label = chip.querySelector('[data-label]');
+            if (label && active) label.textContent = active.textContent;
+        }
+        var target = scrollToId && document.getElementById(scrollToId);
+        if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+        else window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    burger.addEventListener('click', function () { drawer.classList.contains('open') ? closeDrawer() : openDrawer(); });
+    overlay.addEventListener('click', closeDrawer);
+    document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+    links.forEach(function (l) {
+        l.addEventListener('click', function (e) {
+            if (l.dataset.cat === 'all') { closeDrawer(); showCat('all'); history.replaceState(null, '', location.pathname + location.search); e.preventDefault(); return; }
+            e.preventDefault();
+            var href = l.getAttribute('href').slice(1);
+            history.replaceState(null, '', '#' + href);
+            closeDrawer();
+            showCat(l.dataset.cat, l.classList.contains('drawer-link-sub') ? href : null);
+        });
+    });
+    var reset = document.getElementById('catfilter-reset');
+    if (reset) reset.addEventListener('click', function () { history.replaceState(null, '', location.pathname + location.search); showCat('all'); });
+
+    var h = location.hash.slice(1);
+    if (h === 'menu') { openDrawer(); history.replaceState(null, '', location.pathname + location.search); }
+    else if (/^cat-\d+$/.test(h)) showCat(h);
+    else if (/^sub-(\d+)-\d+$/.test(h)) showCat('cat-' + h.split('-')[1], h);
+})();
+</script>
+<script>
+   
+    document.querySelectorAll('.flash').forEach(function (el) {
+        setTimeout(function () { el.classList.add('flash-hide'); }, 6000);
+    });
+</script>
+<div class="aichat" id="aichat"
+     data-endpoint="{{ url_for('ai.chat') }}"
+     data-reset="{{ url_for('ai.reset') }}"
+     data-status="{{ url_for('ai.status') }}"
+     data-speak="{{ url_for('voice.speak') }}"
+     data-user="{{ user.id if user else '' }}"
+     data-can-buy="{{ '1' if user and not user.is_admin else '' }}">
+    <button type="button" class="aichat-toggle" id="aichat-toggle" aria-controls="aichat-panel" aria-expanded="false">
+        <span class="aichat-toggle-icon" aria-hidden="true">{{ icon('sparkle', 16) }}</span>
+        <span class="aichat-toggle-label">ИИ-консультант</span>
+    </button>
+
+    <section class="aichat-panel" id="aichat-panel" role="dialog" aria-label="ИИ-консультант" hidden>
+        <header class="aichat-head">
+            <div class="aichat-head-title">
+                <span class="aichat-avatar" aria-hidden="true">{{ icon('sparkle', 20) }}</span>
+                <div>
+                    <strong>ИИ-консультант</strong>
+                    <small id="aichat-status" hidden></small>
+                </div>
+            </div>
+            <div class="aichat-head-actions">
+                <button type="button" class="aichat-icon-btn" id="aichat-speak" title="Озвучивать ответы" aria-label="Озвучивать ответы" aria-pressed="false">{{ icon('volume-off', 18) }}</button>
+                <button type="button" class="aichat-icon-btn" id="aichat-clear" title="Новый диалог" aria-label="Новый диалог">{{ icon('refresh', 18) }}</button>
+                <button type="button" class="aichat-icon-btn" id="aichat-close" title="Закрыть" aria-label="Закрыть">{{ icon('x', 18) }}</button>
+            </div>
+        </header>
+
+        <div class="aichat-log" id="aichat-log" aria-live="polite"></div>
+
+        <form class="aichat-form" id="aichat-form" autocomplete="off">
+            <textarea id="aichat-input" rows="1" maxlength="500" required
+                      placeholder="Спросите о товарах…" aria-label="Ваш вопрос"></textarea>
+            <button type="button" class="aichat-voice-lang" id="aichat-voice-lang" title="Язык голосового ввода" hidden>RU</button>
+            <button type="button" class="aichat-mic" id="aichat-mic" title="Голосовой ввод" aria-label="Голосовой ввод" aria-pressed="false" hidden>{{ icon('mic', 20) }}</button>
+            <button type="submit" class="aichat-send" id="aichat-send" aria-label="Отправить">{{ icon('send', 19) }}</button>
+        </form>
+    </section>
+</div>
+
+<script>window.KM_FAVS = {{ (fav_ids or [])|tojson }};</script>
+<script src="{{ url_for('static', filename='js/ui.js', v='1') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ai.js', v='2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/voice.js', v='2') }}" defer></script>
+</body>
+</html>

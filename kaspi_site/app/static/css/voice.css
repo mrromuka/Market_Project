@@ -1,0 +1,35 @@
+
+.aichat-mic, .aichat-voice-lang {
+    flex: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+.aichat-mic {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: #f0f0f4;
+    font-size: 17px;
+}
+.aichat-mic:hover { background: #e4e4ea; }
+.aichat-mic[hidden], .aichat-voice-lang[hidden] { display: none; }
+.aichat-voice-lang {
+    height: 42px; min-width: 38px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background: #f0f0f4;
+    font-size: 12px; font-weight: 600;
+}
+.aichat-voice-lang:hover { background: #e4e4ea; }
+.aichat-listening .aichat-mic {
+    background: var(--red, #f14635);
+    animation: aichat-pulse 1.1s ease-in-out infinite;
+}
+.aichat-speaking #aichat-speak { animation: aichat-pulse 1.1s ease-in-out infinite; }
+@keyframes aichat-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aichat-listening .aichat-mic, .aichat-speaking #aichat-speak { animation: none; }
+}

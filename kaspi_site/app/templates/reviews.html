@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, stars %}
+
+{% from "_macros.html" import product_grid %}
+{% block title %}Отзывы - {{ product.title }}{% endblock %}
+{% block container_class %}container-narrow{% endblock %}
+
+{% block content %}
+<p class="back-link"><a href="{{ url_for('catalog.home') }}">← В каталог</a></p>
+
+<div class="page-title">
+    <h1>Отзывы: {{ product.title }}</h1>
+    <p>
+        {{ product.price|money }} ₸ · Продавец: {{ product.seller }}
+        {% if average %} · Средняя оценка: <b>{{ average }}</b> {{ icon('star', 15) }} ({{ reviews|length }}){% endif %}
+    </p>
+    {% if not product.is_active %}
+        <div class="cart-warning">Товар снят с продажи — купить его сейчас нельзя.</div>
+    {% elif user and not user.is_admin %}
+        <div class="product-actions">
+            {% if product.stock_qty > 0 %}
+            <form action="{{ url_for('cart.add_item', product_id=product_id) }}" method="POST">
+                {{ csrf_field() }}
+                <button type="submit" class="btn">В корзину</button>
+            </form>
+            {% else %}
+            <button class="btn disabled" disabled>Нет в наличии</button>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<div class="reviews">
+    {% for review in reviews %}
+    <div class="review-card">
+        <div class="review-top">
+            <strong>{{ review.full_name }}</strong>
+            <span class="rating">{{ stars(review.rating, 15) }}</span>
+        </div>
+        <p class="review-text">{{ review.comment }}</p>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>Пока нет отзывов</h2>
+        <p>Будьте первым, кто оставит отзыв.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if similar %}
+<section class="recs">
+    <h2>Похожие товары</h2>
+    {{ product_grid(similar) }}
+</section>
+{% endif %}
+
+{% if user %}
+<div class="review-form">
+    <h2>{{ 'Изменить мой отзыв' if my_review else 'Оставить отзыв' }}</h2>
+
+    <form action="{{ url_for('reviews.add', product_id=product_id) }}" method="POST">
+        {{ csrf_field() }}
+        <label for="rating">Оценка</label>
+        <select id="rating" name="rating" required>
+            {% for value in range(5, 0, -1) %}
+            <option value="{{ value }}" {{ 'selected' if my_review and my_review.rating == value }}>{{ "★" * value }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="comment">Комментарий</label>
+        <textarea id="comment" name="comment" maxlength="1000" placeholder="Напишите свой отзыв..." required>{{ my_review.comment if my_review else '' }}</textarea>
+
+        <button class="btn" type="submit">{{ 'Сохранить отзыв' if my_review else 'Отправить отзыв' }}</button>
+    </form>
+</div>
+{% else %}
+<div class="review-login">
+    <p>Чтобы оставить отзыв, нужно войти в аккаунт.</p>
+    <a href="{{ url_for('account.login', next=request.path) }}" class="btn">Войти</a>
+</div>
+{% endif %}
+{% endblock %}
