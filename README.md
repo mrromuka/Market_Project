@@ -291,7 +291,8 @@ Market_Project/
 │   ├── assistant.py        # rule-based assistant and search
 │   └── ...                 # templates, static files, services
 ├── db/                     # schema.sql, migration_001–005, seed_data.sql
-└── docs/                   # report, ER diagram, slides, screenshots
+
+
 ```
 
 ## License
