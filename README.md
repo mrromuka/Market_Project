@@ -298,7 +298,13 @@ Market_Project/
 │   ├── recommendations.py  # recommendation engine (SQL signals)
 │   ├── assistant.py        # rule-based assistant and search
 │   └── ...                 # templates, static files, services
+<<<<<<< HEAD
 └── db/                     # schema.sql, migration_001–005, seed_data.sql
+=======
+├── db/                     # schema.sql, migration_001–005, seed_data.sql
+
+
+>>>>>>> 235350245c7cae436bff51c238264fff1a62df87
 ```
 
 ## License
