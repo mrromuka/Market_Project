@@ -113,6 +113,8 @@ Key design decisions:
 
 **Index effect** (`EXPLAIN ANALYZE`, order history of one user, 20 000 orders and 40 075 order items): about **6.9 ms → 1.1 ms** (≈ 6× faster) after adding `idx_orders_user` and `idx_order_items_order`. PostgreSQL does not index foreign keys automatically.
 
+![ER diagram](kaspi_site/er_diagram.png)
+
 **Relationships** (text ER overview):
 
 ```
@@ -139,7 +141,7 @@ orders 1 ── * payments             orders 1 ── * order_status_history
 
 ```bash
 git clone https://github.com/mrromuka/Market_Project.git
-cd Market_Project
+cd Market_Project/kaspi_site      # the application lives in the kaspi_site folder
 
 python -m venv .venv
 # Windows (PowerShell):  .venv\Scripts\Activate.ps1
@@ -198,7 +200,7 @@ The AI keys are optional: without them the assistant falls back to a local model
 python run.py
 ```
 
-Open http://localhost:5000
+Open **http://127.0.0.1:5000** in your browser (`127.0.0.1` is the local computer, `5000` is the port of the Flask server; `http://localhost:5000` works too).
 
 Optional local language model (used when the cloud API is unavailable):
 
@@ -286,25 +288,21 @@ End-to-end manual scenario: register a buyer → add a product to the cart → c
 ```
 Market_Project/
 ├── README.md
-├── run.py                  # application entry point
-├── requirements.txt
-├── .env.example            # configuration template (no secrets)
-├── .gitignore
-├── start_local_llm.bat     # optional local language model
-├── ai/                     # intents (rule-based engine), cloud client
-├── app/                    # Flask application
-│   ├── db.py               # connection per request, commit / rollback
-│   ├── routes/             # blueprints: catalog, account, cart, orders, reviews, favorites, seller, admin, ai, voice
-│   ├── recommendations.py  # recommendation engine (SQL signals)
-│   ├── assistant.py        # rule-based assistant and search
-│   └── ...                 # templates, static files, services
-<<<<<<< HEAD
-└── db/                     # schema.sql, migration_001–005, seed_data.sql
-=======
-├── db/                     # schema.sql, migration_001–005, seed_data.sql
-
-
->>>>>>> 235350245c7cae436bff51c238264fff1a62df87
+└── kaspi_site/
+    ├── run.py                  # application entry point
+    ├── requirements.txt
+    ├── .env.example            # configuration template (no secrets)
+    ├── .gitignore
+    ├── er_diagram.png          # ER diagram
+    ├── start_local_llm.bat     # optional local language model
+    ├── ai/                     # intents (rule-based engine), cloud client
+    ├── app/                    # Flask application
+    │   ├── db.py               # connection per request, commit / rollback
+    │   ├── routes/             # blueprints: catalog, account, cart, orders, reviews, favorites, seller, admin, ai, voice
+    │   ├── recommendations.py  # recommendation engine (SQL signals)
+    │   ├── assistant.py        # rule-based assistant and search
+    │   └── ...                 # templates, static files, services
+    └── db/                     # schema.sql, migration_001–005, seed_data.sql
 ```
 
 ## License
