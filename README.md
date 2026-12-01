@@ -113,9 +113,17 @@ Key design decisions:
 
 **Index effect** (`EXPLAIN ANALYZE`, order history of one user, 20 000 orders and 40 075 order items): about **6.9 ms → 1.1 ms** (≈ 6× faster) after adding `idx_orders_user` and `idx_order_items_order`. PostgreSQL does not index foreign keys automatically.
 
-ER diagram: `docs/er_diagram.png`
+**Relationships** (text ER overview):
 
-![ER diagram](docs/er_diagram.png)
+```
+users 1 ── 0..1 sellers            sellers 1 ── * products
+users 1 ── 0..1 carts              categories 1 ── * products
+carts 1 ── * cart_items            categories 1 ── * categories   (parent_category_id, tree)
+products 1 ── * cart_items         products 1 ── * reviews        users 1 ── * reviews
+users 1 ── * orders                users * ── * products          (favorites)
+orders 1 ── * order_items          products 1 ── * order_items
+orders 1 ── * payments             orders 1 ── * order_status_history
+```
 
 **Test data** (generated with a fixed seed, reproducible): 300 users, 60 sellers, 23 categories, 500 products, 20 000 orders, 40 075 order items, 17 387 payments, 3 000 reviews, 120 carts, 229 cart items, 400 favourites.
 
@@ -263,7 +271,7 @@ CALL sp_cancel_order(1);         -- ERROR: delivered order cannot be cancelled
 UPDATE orders SET status = 'new' WHERE order_id = 3;   -- ERROR: a cancelled order cannot be reopened
 ```
 
-End-to-end scenario (register → add to cart → checkout → cancel → seller and admin dashboards → AI question) is described in the project report.
+End-to-end manual scenario: register a buyer → add a product to the cart → check out → cancel the order (stock is restored, the trigger writes a history row) → open the seller and administrator dashboards → ask the AI assistant a question.
 
 ## Known limitations and future work
 
@@ -290,8 +298,7 @@ Market_Project/
 │   ├── recommendations.py  # recommendation engine (SQL signals)
 │   ├── assistant.py        # rule-based assistant and search
 │   └── ...                 # templates, static files, services
-├── db/                     # schema.sql, migration_001–005, seed_data.sql
-└── docs/                   # report, ER diagram, slides, screenshots
+└── db/                     # schema.sql, migration_001–005, seed_data.sql
 ```
 
 ## License
